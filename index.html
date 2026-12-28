@@ -379,7 +379,8 @@ color:var(--muted,#667);margin-top:4px}
 .sw1{animation:swell 5s ease-in-out infinite}.sw2{animation:swell 6s ease-in-out infinite reverse}
 @keyframes swell{50%{transform:translateX(-24px)}}
 .hearts span{font-size:24px;filter:grayscale(1);opacity:.3}.hearts span.on{filter:none;opacity:1}
-span.wt.wt-ex{background:#ffe1ea;color:#99264c}span.wt.wt-num{background:#fff0b8;color:#7a5200}span.wt.wt-h{background:#d5f0f2;color:#125a63}
+span.wt.wt-ex{background:#ffe1ea;color:#99264c}.numt{display:inline-block;font:400 .62em/1.15 Bungee,"Be Vietnam Pro",sans-serif;padding:.22em .4em;border-radius:.3em;background:linear-gradient(135deg,#6a2c91,#c2185b);color:#fff;white-space:nowrap;vertical-align:middle}.numt.sm{font-size:.42em}.numt.xs{font-size:max(11px,.27em)}.li span.lemo:has(.numt){width:auto;min-width:36px}.li span.numt{color:#fff}.qcard .numt{background:#fff;color:#4b1f6b}.rvq .numt{font-size:.9em}.qemo .numt{font-size:.9em}.qemo .numt.xs{font-size:.6em}
+span.wt.wt-num{background:#fff0b8;color:#7a5200}span.wt.wt-h{background:#d5f0f2;color:#125a63}
 </style>
 <footer class="wrap">Từ vựng lấy từ các trang Vocabulaire trong file Édito A1 của bạn (bài 1–10), nghĩa tiếng Việt dựa trên ghi chú của bạn và đã chỉnh lại vài chỗ. Câu điền từ, hội thoại và đoạn văn được soạn riêng cho trang này. Một từ được tính là đã thuộc khi bạn bấm "Đã thuộc", đánh dấu ✓ trong danh sách, hoặc trả lời đúng trong trắc nghiệm, ghép cặp, gõ từ và le/la. Ảnh minh hoạ lấy từ Wikipedia và Wikimedia Commons (giấy phép tự do, bấm "Nguồn ảnh" trên thẻ để xem tác giả và giấy phép); khi không có ảnh, trang hiện biểu tượng thay thế.</footer>
 
@@ -1216,9 +1217,17 @@ function wclass(f,forced){
 const pic=(x,cls)=>`<span class="${cls}" data-ph="${esc(x.ph||'')}">${x.em}</span>`;
 const pastel=()=>'--pf:#e3f2f4;--pfb:#c6e3e8;--pb:#e3f2f4;--pbb:#c6e3e8';
 const wtag=x=>`<span class="wt wt-${x.wc.k}">${x.wc.t}</span>`;
+// a number's picture is its own digits
+const digits=vi=>vi.replace(/ \(.*/,'');
+const numTile=(vi,hid)=>{const n=digits(vi);return `<span class="numt${n.length>6?' xs':n.length>3?' sm':''}${hid?' hid':''}" data-n="${n}">${hid?'?':n}</span>`};
+// where the digits are the answer, the tile shows "?" until the learner has answered
+const quizEm=(x,ask)=>x.wc.k==='num'&&ask?numTile(x.vi,true):x.em;
+const showNum=()=>stage.querySelectorAll('.numt.hid').forEach(e=>{e.textContent=e.dataset.n;e.classList.remove('hid')});
+// the tile already says it when the meaning is only digits
+const viText=x=>x.wc.k==='num'&&digits(x.vi)===x.vi?'':esc(x.vi);
 const ALL = [];
 const TOPICS = RAW.map(([name,txt],ti)=>{
-  const items = txt.trim().split('\n').map(l=>{const [w,em,ph,cls]=l.split('|'),i=w.lastIndexOf(' = '),fr=w.slice(0,i),vi=w.slice(i+3);return {fr,vi,em,ph,wc:wclass(fr,cls),t:ti,id:ti+':'+fr}});
+  const items = txt.trim().split('\n').map(l=>{const [w,e0,ph,cls]=l.split('|'),i=w.lastIndexOf(' = '),fr=w.slice(0,i),vi=w.slice(i+3),em=cls==='num'?numTile(vi):e0;return {fr,vi,em,ph,wc:wclass(fr,cls),t:ti,id:ti+':'+fr}});
   ALL.push(...items);
   return {name,items};
 });
@@ -1448,7 +1457,7 @@ function flash(){
   stage.innerHTML=`<div class="top"><div><h2>Thẻ ghi nhớ</h2><p class="hint">Chạm vào thẻ để lật. Phím cách: lật · → : đã thuộc · ← : chưa thuộc</p></div><div class="score">${G.i+1} / ${G.deck.length}</div></div>
   ${dirChips()}
   <div class="bar"><i style="width:${G.i/G.deck.length*100}%"></i></div>
-  <div class="fc" id="fc" style="${pastel(G.i)}"><div class="fc-in"><div class="face front"><div><div class="emo" data-ph="${esc(c.ph)}" data-credit="1">${c.em}</div><div class="w">${esc(front)}</div><div class="fwt">${wtag(c)}</div><small>${esc(TOPICS[c.t].name)}</small></div></div><div class="face back"><div><div class="emo" data-ph="${esc(c.ph)}" data-credit="1">${c.em}</div><div class="w">${esc(back)}</div></div></div></div></div>
+  <div class="fc" id="fc" style="${pastel(G.i)}"><div class="fc-in"><div class="face front"><div><div class="emo" data-ph="${esc(c.ph)}" data-credit="1">${c.em}</div><div class="w">${state.dir==='fv'?esc(front):viText(c)}</div><div class="fwt">${wtag(c)}</div><small>${esc(TOPICS[c.t].name)}</small></div></div><div class="face back"><div><div class="emo" data-ph="${esc(c.ph)}" data-credit="1">${c.em}</div><div class="w">${state.dir==='fv'?viText(c):esc(back)}</div></div></div></div></div>
   <div class="row">${spk(c.fr)}${spk(c.vi,'vi')}${forvo(c)}<button class="btn ghost" id="no">Chưa thuộc</button><button class="btn" id="yes">Đã thuộc ✓</button></div>`;
   bindDir();
   const fc=$('#fc');fc.onclick=()=>fc.classList.toggle('flip');
@@ -1467,12 +1476,12 @@ function quiz(){
   const opts=shuf([c,...distract(c,3,x=>fv?x.vi:x.fr)]);
   stage.innerHTML=`<div class="top"><div><h2>Trắc nghiệm</h2><p class="hint">Chọn nghĩa đúng. 10 câu mỗi lượt.</p></div><div class="score">Điểm: ${G.score}</div></div>
   ${dirChips()}<div class="bar"><i style="width:${G.i/G.qs.length*100}%"></i></div>
-  <div class="q">${pic(c,'qemo')}${esc(fv?c.fr:c.vi)} ${fv?spk(c.fr):spk(c.vi,'vi')}</div><div class="qwt">${wtag(c)}</div>
+  <div class="q">${pic({...c,em:quizEm(c,fv)},'qemo')}${fv?esc(c.fr):viText(c)} ${fv?spk(c.fr):spk(c.vi,'vi')}</div><div class="qwt">${wtag(c)}</div>
   <div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}">${esc(fv?o.vi:o.fr)}</button>`).join('')}</div>`;
   bindDir();
   if(fv)say(c.fr);
   stage.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
-    if(G.lock)return;G.lock=true;
+    if(G.lock)return;G.lock=true;showNum();
     const o=opts[+b.dataset.k];
     const ri=opts.indexOf(c);
     stage.querySelectorAll('.opt')[ri].classList.add('good');
@@ -1510,7 +1519,7 @@ function typing(){
   const core=strip(c.fr.split(/\s*(?:=|,)\s*/)[0]);
   stage.innerHTML=`<div class="top"><div><h2>Gõ từ</h2><p class="hint">Đọc nghĩa tiếng Việt, gõ từ tiếng Pháp. Không cần gõ le/la, thiếu dấu vẫn tính đúng.</p></div><div class="score">Điểm: ${G.score}</div></div>
   <div class="bar"><i style="width:${G.i/G.qs.length*100}%"></i></div>
-  <div class="q">${pic(c,'qemo')}${esc(c.vi)}</div><div class="qwt">${wtag(c)}</div>
+  <div class="q">${pic(c,'qemo')}${viText(c)}</div><div class="qwt">${wtag(c)}</div>
   <form id="tf" class="tin"><input id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ từ tiếng Pháp…" aria-label="Câu trả lời"><button class="btn">Kiểm tra</button><button type="button" class="btn ghost" id="hb">Gợi ý</button></form>
   <div class="acc">${'é è ê à â ç ô î ù û ë ï œ ’'.split(' ').map(a=>`<button type="button" data-a="${a}">${a}</button>`).join('')}</div>
   <div id="fb"></div>`;
@@ -1656,7 +1665,7 @@ function train(){
    <div class="qcard"><small>${q.label} · câu ${G.step+1}/${STEPS}</small>
     ${q.listen?`<div class="qprompt"><button class="bigspeak" id="replay" aria-label="Nghe lại">🔊</button></div>`:
       q.cloze?`<div class="qprompt cz">${esc(q.prompt).replace('___','<span class="gap">?</span>')}</div>`:
-      `${q.word&&q.word.em?`<div class="qemo2" data-ph="${esc(q.word.ph)}">${q.word.em}</div>`:''}<div class="qprompt">${esc(q.prompt)}</div>${q.word?`<div class="qwt">${wtag(q.word)}</div>`:''}${q.sub?`<div class="qsub">${esc(q.sub)}</div>`:''}`}
+      `${q.word&&q.word.em?`<div class="qemo2" data-ph="${esc(q.word.ph)}">${quizEm(q.word,q.k==='fv')}</div>`:''}<div class="qprompt">${q.k==='vf'?viText(q.word):esc(q.prompt)}</div>${q.word?`<div class="qwt">${wtag(q.word)}</div>`:''}${q.sub?`<div class="qsub">${esc(q.sub)}</div>`:''}`}
    </div>
    <div class="copts ${q.opts.length===2?'two':''}">${q.opts.map((o,i)=>`<button class="copt" data-i="${i}"><kbd>${i+1}</kbd><span>${esc(o)}</span></button>`).join('')}</div>`;
   if(q.listen){say(q.speak);$('#replay').onclick=()=>say(q.speak)}
@@ -1667,7 +1676,7 @@ function train(){
     bar.style.width=Math.max(0,left*100)+'%';bar.classList.toggle('low',left<.3);if(left<=0)trainAnswer(-1)},100);
 }
 function trainAnswer(i){
-  if(G.mode!=='train'||G.phase!=='q'||G.lock||i>=G.q.opts.length)return;G.lock=true;clearInterval(G.tick);
+  if(G.mode!=='train'||G.phase!=='q'||G.lock||i>=G.q.opts.length)return;G.lock=true;clearInterval(G.tick);showNum();
   const q=G.q,ok=i>=0&&q.opts[i]===q.ans,secs=(Date.now()-G.t0)/1000;
   stage.querySelectorAll('.copt').forEach((b,k)=>{if(q.opts[k]===q.ans)b.classList.add('good');else if(k===i)b.classList.add('bad');b.disabled=true});
   if(q.cloze){const g=stage.querySelector('.gap');if(g)g.textContent=q.ans}
