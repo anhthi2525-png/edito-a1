@@ -467,7 +467,7 @@ mexicain(e) = (thuộc) Mê-hi-cô, người Mê-hi-cô|🇲🇽||adj
 la Pologne = nước Ba Lan|🇵🇱|Poland
 polonais(e) = (thuộc) Ba Lan, người Ba Lan|🇵🇱||adj
 les Pays-Bas (m.) = nước Hà Lan|🇳🇱|Netherlands
-hollandais(e) = (thuộc) Hà Lan, người Hà Lan|🇳🇱||adj
+hollandais(e) = (thuộc) Hà Lan, người Hà Lan; còn gọi là néerlandais|🇳🇱||adj
 la Russie = nước Nga|🇷🇺|Russia
 russe = (thuộc) Nga, người Nga|🇷🇺||adj
 le Sénégal = nước Xê-nê-gan|🇸🇳|Senegal
@@ -631,7 +631,7 @@ le jus de fruits = nước ép trái cây|🧃|Juice
 le soda = nước ngọt có ga|🥤|Soft drink
 le thé = trà|🍵|Tea
 la blanquette de veau = thịt bê hầm sốt trắng|🥘|Blanquette de veau
-le croque-monsieur (végétarien) = bánh mì nướng phô mai (chay)|🥪|Croque monsieur
+le croque-monsieur (végétarien) = bánh mì nướng kẹp giăm bông và phô mai (bản chay không có giăm bông)|🥪|Croque monsieur
 l’omelette (f.) = trứng rán, trứng ốp lết|🍳|Omelette
 le steak-frites = bít tết ăn kèm khoai tây chiên|🥩|Steak frites
 le magret de canard = ức vịt áp chảo|🦆|Magret
@@ -654,7 +654,7 @@ le boulevard = đại lộ lớn (có cây hai bên)|🛣️|Boulevard
 le fleuve = con sông lớn (chảy ra biển)|🏞️|River
 la place = quảng trường|⛲|Town square
 le pont = cây cầu|🌉|Bridge
-le quai = bờ kè, bến (sông, cảng, ga)|⚓|Wharf
+le quai = bờ kè, bến; sân ga (ke ga)|⚓|Wharf
 la rue = con đường, phố|🛣️|Street
 la banlieue = ngoại ô|🏘️|Suburb
 le centre-ville = trung tâm thành phố|🏙️|City centre
@@ -707,7 +707,7 @@ deux milliards = 2 000 000 000 (hai tỉ)|🔢||num`],
 les vêtements (m.) = quần áo|👕|Clothing
 la chemise = áo sơ mi|👔|Shirt
 le costume = bộ com-lê, bộ âu phục|🤵|Suit
-le gilet = áo gi-lê|🦺|Waistcoat
+le gilet = áo gi-lê; áo len mỏng cài khuy|🦺|Waistcoat
 l’imperméable (m.) = áo mưa|🧥|Raincoat
 la jupe = chân váy|👗|Skirt
 le manteau = áo khoác dài, áo măng tô|🧥|Overcoat
@@ -885,7 +885,7 @@ l’aquarium (m.) = bể cá|🐠|Aquarium
 décorer = trang trí|🎀|Interior design
 la lampe = cái đèn|💡|Lamp (electrical component)
 la plante = cây xanh|🪴|Houseplant
-le tableau = bức tranh|🖼️|Painting
+le tableau = bức tranh; cái bảng|🖼️|Painting
 le tapis = tấm thảm|🧶|Carpet
 la télévision = cái tivi|📺|Television set`],
 ["Unité 7 · Toà nhà và sửa chữa",`
@@ -1222,9 +1222,12 @@ const CLOZE = [
 ];
 const trHTML=c=>c&&c[3]?`<div class="tr"><p><b>EN</b>${esc(c[3][0])}</p><p><b>VI</b>${esc(c[3][1])}</p></div>`:'';
 const CLS={v:'động từ',adj:'tính từ',adv:'trạng từ',ex:'cụm từ',n:'danh từ',num:'số đếm',h:'giờ giấc'};
+// nouns whose article hides the gender; the French entry itself must not change, since progress is stored under it
+const GEN={"đực":["les animaux acceptés"]};
+const gTag=(f,g)=>{for(const k in GEN)if(GEN[k].includes(f))g=k;return g?' · giống '+g:/^le\/la |^un\(e\)|m\.\/f\.|, (la|une|l’)|^l’\S+\((e|ne)\)|^l’(écoféministe|analphabète)$/.test(f)?' · giống đực / cái':''};
 function wclass(f,forced){
   if(forced&&forced!=='n')return{k:forced,t:forced==='v'?'cụm động từ':CLS[forced]};
-  if(forced==='n'||/^(le |la |les |le\/la |l’|un |une )/.test(f)){const g=/^le\/la |, la |\(m\.\/f\.\)|^la .* = le |^le .* = la /.test(f)?'':/^le |^un |\(m\.\)/.test(f)?'đực':/^la |^une |\(f\.\)/.test(f)?'cái':'';return{k:'n',t:'danh từ'+(g?' · giống '+g:'')}}
+  if(forced==='n'||/^(le |la |les |le\/la |l’|un |une )/.test(f)){const g=/^le\/la |, la |\(m\.\/f\.\)|^la .* = le |^le .* = la /.test(f)?'':/^le |^un |\(m\.\)/.test(f)?'đực':/^la |^une |\(f\.\)/.test(f)?'cái':'';return{k:'n',t:'danh từ'+gTag(f,g)}}
   if(/^(se |s’)/.test(f)||/^\S+(er|ir|re|oir)( |$)/.test(f)&&!/^(polaire|extraordinaire)/.test(f))return{k:'v',t:/ /.test(f.replace(/^(se |s’)/,'').replace(/ \(.*?\)/g,'').split(' = ')[0])?'cụm động từ':'động từ'};
   return{k:'adj',t:'tính từ'};
 }
@@ -1679,7 +1682,7 @@ function train(){
    <div class="qcard"><small>${q.label} · câu ${G.step+1}/${STEPS}</small>
     ${q.listen?`<div class="qprompt"><button class="bigspeak" id="replay" aria-label="Nghe lại">🔊</button></div>`:
       q.cloze?`<div class="qprompt cz">${esc(q.prompt).replace('___','<span class="gap">?</span>')}</div>`:
-      `${q.word&&q.word.em?`<div class="qemo2" data-ph="${esc(q.word.ph)}">${quizEm(q.word,q.k==='fv')}</div>`:''}<div class="qprompt">${q.k==='vf'?viText(q.word):esc(q.prompt)}</div>${q.word?`<div class="qwt">${wtag(q.word)}</div>`:''}${q.sub?`<div class="qsub">${esc(q.sub)}</div>`:''}`}
+      `${q.word&&q.word.em?`<div class="qemo2" data-ph="${esc(q.word.ph)}">${quizEm(q.word,q.k==='fv')}</div>`:''}<div class="qprompt">${q.k==='vf'?viText(q.word):esc(q.prompt)}</div>${q.word&&q.k!=='gender'?`<div class="qwt">${wtag(q.word)}</div>`:''}${q.sub?`<div class="qsub">${esc(q.sub)}</div>`:''}`}
    </div>
    <div class="copts ${q.opts.length===2?'two':''}">${q.opts.map((o,i)=>`<button class="copt" data-i="${i}"><kbd>${i+1}</kbd><span>${esc(o)}</span></button>`).join('')}</div>`;
   if(q.listen){say(q.speak);$('#replay').onclick=()=>say(q.speak)}
@@ -2333,6 +2336,63 @@ Tu fais ___ escalade ? = Bạn có leo núi không? | de l';de la;du;l' | escala
 Vous ___ (aller) où ? = Bạn đi đâu? | >allez | aller ngôi vous là allez.
 ~Il fait la vaisselle le soir. = Anh ấy rửa bát buổi tối. | Le soir il fait la vaisselle
 `],
+[2,'questions','Poser une question','Đặt câu hỏi: ngữ điệu, est-ce que, từ để hỏi',`
+# Câu hỏi có / không
+|| Cách hỏi | Ví dụ | Dùng khi
+| lên giọng cuối câu | Tu habites ici ? | nói chuyện thân mật
+| **est-ce que** + câu thường | Est-ce que tu habites ici ? | dùng được mọi lúc
+| đảo động từ lên trước | Habitez-vous ici ? | trang trọng, khi viết
+> Est-ce que vous parlez anglais ? = Bạn có nói tiếng Anh không?
+# Từ để hỏi
+|| Từ | Nghĩa | Từ | Nghĩa
+| qui | ai | où | ở đâu
+| qu'est-ce que | cái gì | quand | khi nào
+| comment | thế nào | pourquoi | tại sao
+| combien (de) | bao nhiêu | quel(le)(s) | nào
+> Où est-ce que tu travailles ? = Bạn làm việc ở đâu?
+> Tu travailles où ? = Bạn làm việc ở đâu? (thân mật)
+> Combien d'enfants avez-vous ? = Bạn có mấy người con?
+! **est-ce que** thành **est-ce qu'** trước nguyên âm: Est-ce qu'elle vient ?
+! Hỏi **pourquoi** thì trả lời bằng **parce que**.
+! Trả lời "có" cho câu hỏi phủ định thì dùng **si**: Tu n'aimes pas le café ? – **Si**, j'adore !
+`,`
+___ tu aimes le sport ? = Bạn có thích thể thao không? | Est-ce que;Qu'est-ce que;Quel;Qui | Câu hỏi có / không: est-ce que.
+___ tu fais ce soir ? = Tối nay bạn làm gì? | Qu'est-ce que;Est-ce que;Quel;Où | Hỏi "cái gì": qu'est-ce que.
+___ est-ce que vous habitez ? – À Nantes. = Bạn sống ở đâu? – Ở Nantes. | Où;Quand;Qui;Comment | Câu trả lời là nơi chốn: où.
+___ est-ce que tu pars ? – Lundi matin. = Khi nào bạn đi? – Sáng thứ hai. | Quand;Où;Combien;Pourquoi | Câu trả lời là thời gian: quand.
+___ tu apprends le français ? – Parce que j'aime Paris. = Sao bạn học tiếng Pháp? – Vì tôi thích Paris. | Pourquoi;Comment;Quand;Combien | Trả lời bằng parce que nên hỏi bằng pourquoi.
+Vous vous appelez ___ ? = Bạn tên là gì? | comment;quel;qui;où | Hỏi tên dùng comment: comment vous appelez-vous.
+Ça coûte ___ ? – Dix euros. = Cái này giá bao nhiêu? – Mười euro. | combien;comment;quand;quel | Hỏi giá tiền: combien.
+___ est cette femme ? – C'est ma prof. = Người phụ nữ này là ai? – Đó là cô giáo tôi. | Qui;Que;Où;Combien | Hỏi về người: qui.
+Est-ce ___ elle parle vietnamien ? = Cô ấy có nói tiếng Việt không? | qu';que;qui;quel | Trước nguyên âm: est-ce qu'.
+Tu n'as pas faim ? – ___, j'ai très faim ! = Bạn không đói à? – Có chứ, tôi đói lắm! | Si;Oui;Non;Aussi | Trả lời "có" cho câu hỏi phủ định: si.
+~Est-ce que vous avez des enfants ? = Bạn có con chưa?
+~Où est-ce que tu habites ? = Bạn sống ở đâu?
+`],
+[2,'il-y-a','Il y a, il n’y a pas de','Nói "có" và "không có" ở một nơi',`
+**il y a** nghĩa là "có" (ở một nơi nào đó). Cụm này không đổi, dù theo sau là số ít hay số nhiều.
+> Il y a un parc près d'ici. = Gần đây có một công viên.
+> Il y a des chaises dans la salle. = Trong phòng có những cái ghế.
+# Phủ định và câu hỏi
+|| Loại câu | Ví dụ
+| khẳng định | Il y a **une** pharmacie.
+| phủ định | Il n'y a pas **de** pharmacie.
+| câu hỏi | Est-ce qu'il y a une pharmacie ?
+> Il n'y a pas d'ascenseur. = Không có thang máy.
+! Trong câu phủ định, **un, une, des** thành **de** (**d'** trước nguyên âm).
+! Nói ai **sở hữu** cái gì thì dùng **avoir**: J'**ai** un vélo. Nói ở đâu **có** cái gì thì dùng **il y a**: **Il y a** un vélo devant la porte.
+`,`
+___ un marché sur la place. = Ở quảng trường có một cái chợ. | Il y a;Il est;Il a;Ils ont | "Có" ở một nơi: il y a.
+Dans ma rue, il y a ___ restaurants. = Trên phố tôi có những nhà hàng. | des;de;du;les | Câu khẳng định, số nhiều: des.
+Il n'y a pas ___ métro ici. = Ở đây không có tàu điện ngầm. | de;un;du;des | Câu phủ định: un thành de.
+Il n'y a pas ___ école dans ce village. = Trong làng này không có trường học. | d';de;une;l' | Phủ định, trước nguyên âm: d'.
+Ma sœur ___ deux chats. = Chị tôi có hai con mèo. | a;il y a;est;y a | Nói người sở hữu: avoir.
+Est-ce qu'___ une banque près d'ici ? = Gần đây có ngân hàng không? | il y a;il a;elle est;ils ont | Hỏi ở một nơi có gì: est-ce qu'il y a.
+Il ___ a pas de bus le dimanche. = Chủ nhật không có xe buýt. | n'y;ne;y ne;n' | Thứ tự: il n'y a pas.
+Il y ___ (avoir) trois chambres dans l'appartement. = Trong căn hộ có ba phòng ngủ. | >a | il y a không đổi, dù danh từ là số nhiều.
+~Il y a beaucoup de monde aujourd'hui. = Hôm nay đông người. | Aujourd'hui il y a beaucoup de monde
+~Il n'y a pas de lait dans le frigo. = Trong tủ lạnh không có sữa. | Dans le frigo il n'y a pas de lait
+`],
 [3,'lieux','Au, à la, à l’, aux, chez','Giới từ chỉ nơi chốn',`
 Nói nơi mình ở hoặc đi đến. **à** kết hợp với mạo từ:
 || Công thức | Dùng với | Ví dụ
@@ -2523,6 +2583,84 @@ C'est un cadeau ___ ma mère. = Đây là món quà cho mẹ tôi. | pour;mais;p
 J'aime la ville ___ je préfère la campagne. = Tôi thích thành phố nhưng tôi thích nông thôn hơn. | mais;pour;avec;sans | Đối lập: mais.
 ~Il part sans dire au revoir. = Anh ấy đi mà không chào tạm biệt.
 ~Je marche parce que j'aime la nature. = Tôi đi bộ vì tôi yêu thiên nhiên.
+`],
+[4,'vouloir-pouvoir','Vouloir, pouvoir, devoir','Muốn, có thể, phải',`
+|| Chủ ngữ | vouloir (muốn) | pouvoir (có thể) | devoir (phải)
+| je | veux | peux | dois
+| tu | veux | peux | dois
+| il / elle / on | veut | peut | doit
+| nous | voulons | pouvons | devons
+| vous | voulez | pouvez | devez
+| ils / elles | veulent | peuvent | doivent
+Sau ba động từ này là động từ **nguyên mẫu**.
+> Je veux dormir. = Tôi muốn ngủ.
+> Vous pouvez entrer. = Bạn có thể vào.
+> Nous devons partir. = Chúng tôi phải đi.
+# Nói cho lịch sự
+**Je voudrais** nhẹ nhàng hơn "je veux". **Est-ce que je peux… ?** dùng để xin phép.
+> Je voudrais un café, s'il vous plaît. = Cho tôi một ly cà phê ạ.
+# Il faut
+**Il faut** + nguyên mẫu nghĩa là "cần, phải", nói chung cho mọi người. Cụm này chỉ có ngôi il.
+> Il faut composter son billet. = Phải bấm vé.
+! Phủ định ôm lấy động từ đã chia: Je **ne** peux **pas** venir.
+! je / tu viết **-x** với veux, peux, nhưng viết **-s** với dois.
+`,`
+Tu ___ (vouloir) un thé ? = Bạn muốn uống trà không? | >veux | tu veux, viết với x.
+Je ne ___ pas venir demain. = Mai tôi không đến được. | peux;peut;pouvons;peuvent | pouvoir ngôi je: peux.
+Nous ___ (devoir) prendre le train. = Chúng tôi phải đi tàu. | >devons | devoir ngôi nous: devons.
+Ils ___ visiter le château. = Họ muốn tham quan lâu đài. | veulent;voulent;veut;voulez | vouloir ngôi ils: veulent.
+Vous ___ (pouvoir) répéter ? = Bạn nhắc lại được không? | >pouvez | pouvoir ngôi vous: pouvez.
+Elle doit ___ ce soir. = Tối nay cô ấy phải làm việc. | travailler;travaille;travaillé;travaillez | Sau devoir là nguyên mẫu.
+Je ___ une baguette, s'il vous plaît. = Cho tôi một ổ bánh mì ạ. | voudrais;veut;veulent;voulons | Nói lịch sự khi mua hàng: je voudrais.
+Il ___ réserver une table. = Cần phải đặt bàn. | faut;doit de;faut de;peux | il faut + nguyên mẫu, nói chung cho mọi người.
+Les enfants ___ (devoir) dormir. = Bọn trẻ phải ngủ. | >doivent | devoir ngôi ils: doivent.
+On ___ payer par carte ? = Có thể trả bằng thẻ không? | peut;peux;peuvent;pouvons | on chia như il / elle: peut.
+~Je ne peux pas sortir ce soir. = Tối nay tôi không đi chơi được. | Ce soir je ne peux pas sortir
+~Est-ce que je peux entrer ? = Tôi vào được không?
+`],
+[4,'verbes-3','Prendre, venir, partir, attendre…','Những động từ nhóm 3 hay gặp ở hiện tại',`
+Động từ nhóm 3 không theo một quy tắc chung, nhưng chia được thành từng họ.
+|| Chủ ngữ | prendre | venir | partir | attendre
+| je / j' | prends | viens | pars | attends
+| tu | prends | viens | pars | attends
+| il / elle / on | prend | vient | part | attend
+| nous | prenons | venons | partons | attendons
+| vous | prenez | venez | partez | attendez
+| ils / elles | prennent | viennent | partent | attendent
+# Những động từ cùng họ
+|| Chia giống | Động từ
+| prendre | apprendre (học), comprendre (hiểu)
+| venir | revenir (quay lại), tenir (cầm, giữ)
+| partir | sortir (ra ngoài), dormir (ngủ), servir (phục vụ)
+| attendre | vendre (bán), répondre (trả lời), descendre (xuống), perdre (làm mất)
+> Je prends le métro. = Tôi đi tàu điện ngầm.
+> Ils viennent de Lyon. = Họ đến từ Lyon.
+> Elle répond au téléphone. = Cô ấy trả lời điện thoại.
+# Vài động từ khác
+|| Động từ | je | nous | ils
+| lire (đọc) | lis | lisons | lisent
+| écrire (viết) | écris | écrivons | écrivent
+| boire (uống) | bois | buvons | boivent
+| voir (thấy) | vois | voyons | voient
+| mettre (đặt, mặc) | mets | mettons | mettent
+| dire (nói) | dis | disons | disent
+| savoir (biết) | sais | savons | savent
+! Các đuôi **-s, -t, -d** ở số ít đều không đọc: prends và prend nghe giống nhau.
+! Ngôi vous đặc biệt: vous **dites**, không phải "vous disez".
+`,`
+Je ___ (prendre) le bus tous les jours. = Ngày nào tôi cũng đi xe buýt. | >prends | prendre ngôi je: prends.
+Ils ___ le français. = Họ học tiếng Pháp. | apprennent;apprendent;apprend;apprenons | apprendre chia như prendre: ils apprennent.
+Vous ___ (venir) avec nous ? = Bạn đi cùng chúng tôi không? | >venez | venir ngôi vous: venez.
+Le train ___ à huit heures. = Tàu chạy lúc tám giờ. | part;pars;parte;partent | partir ngôi il: part.
+Nous ___ (attendre) le bus. = Chúng tôi đang chờ xe buýt. | >attendons | attendre ngôi nous: attendons.
+Elle ___ huit heures par nuit. = Cô ấy ngủ tám tiếng mỗi đêm. | dort;dorme;dors;dorment | dormir chia như partir: elle dort.
+Mes amis ___ de Belgique. = Các bạn tôi đến từ Bỉ. | viennent;venent;vient;venez | venir ngôi ils: viennent.
+Tu ___ (lire) le journal ? = Bạn đọc báo không? | >lis | lire ngôi tu: lis.
+Nous ___ de l'eau. = Chúng tôi uống nước. | buvons;boivons;boyons;boivent | boire ngôi nous đổi gốc: buvons.
+Il ___ (vendre) des légumes au marché. = Ông ấy bán rau ở chợ. | >vend | vendre chia như attendre: il vend.
+Qu'est-ce que vous ___ ? = Bạn nói gì? | dites;disez;disent;dis | Dạng đặc biệt: vous dites.
+~Je ne comprends pas la question. = Tôi không hiểu câu hỏi.
+~Ils sortent le samedi soir. = Tối thứ bảy họ đi chơi. | Le samedi soir ils sortent
 `],
 [5,'adjectifs','Le genre et le nombre des adjectifs','Giống và số của tính từ',`
 Tính từ hợp giống và số với danh từ. Dạng gốc trong từ điển là giống đực, số ít.
